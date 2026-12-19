@@ -8,7 +8,7 @@ $args=[];
 if($role==='seeker'){$sql.='WHERE a.seeker=? ';$args[]=$uid;}
 if($role==='employer'){$sql.='WHERE j.employer=? ';$args[]=$uid;}
 $applications=allRows($sql.'ORDER BY a.id DESC',$args);
-if(getText('format')==='csv'){
+if(portalQueryText('format')==='csv'){
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="applications.csv"');
     $stream=fopen('php://output','w');

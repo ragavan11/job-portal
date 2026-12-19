@@ -12,7 +12,7 @@ const TYPES=['Full-time','Part-time','Internship','Contract'];
 const STATUSES=['Applied','Shortlisted','Interview','Hired','Declined'];
 const JOBS='SELECT j.*,e.name AS company FROM jp_jobs j JOIN jp_accounts e ON j.employer=e.id ';
 function h($s): string {return htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
-function getText(string $k): string {return is_string($_GET[$k]??null)?trim($_GET[$k]):'';}
+function portalQueryText(string $k): string {return is_string($_GET[$k]??null)?trim($_GET[$k]):'';}
 function stop(int $status,string $message): never {
     http_response_code($status);
     echo '<!doctype html><meta charset="utf-8"><title>Job portal</title><p>'.h($message).'</p><a href="index.php">Back to jobs</a>';exit;

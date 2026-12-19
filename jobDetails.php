@@ -1,6 +1,6 @@
 <?php
 require __DIR__.'/common.php';
-$id=(int)getText('id');
+$id=(int)portalQueryText('id');
 $j=one(JOBS.'WHERE j.id=?',[$id]);
 if(!$j)stop(404,'Job not found.');
 page($j['title']);

@@ -1,7 +1,7 @@
 <?php
 require __DIR__.'/common.php';
 requireRole('employer');
-$id=(int)getText('id');
+$id=(int)portalQueryText('id');
 $j=$id?one('SELECT * FROM jp_jobs WHERE id=? AND employer=?',[$id,$uid]):[];
 if($id&&!$j)stop(404,'Listing not found.');
 page($id?'Edit listing':'New listing');

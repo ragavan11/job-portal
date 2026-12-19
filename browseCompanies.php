@@ -1,7 +1,7 @@
 <?php
 require __DIR__.'/common.php';
 page('Explore companies');
-$q=getText('q');
+$q=portalQueryText('q');
 $list=allRows("SELECT e.id,e.name,COUNT(j.id) AS openings FROM jp_accounts e
  LEFT JOIN jp_jobs j ON e.id=j.employer AND j.closed=0 AND j.deadline>=?
  WHERE e.role='employer' AND e.name LIKE ? GROUP BY e.id,e.name ORDER BY e.name",[date('Y-m-d'),'%'.$q.'%']);

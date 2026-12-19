@@ -1,7 +1,7 @@
 <?php
 require __DIR__.'/common.php';
 page('Find your next role');
-$q=getText('q');$location=getText('location');$industry=getText('industry');$kind=getText('kind');
+$q=portalQueryText('q');$location=portalQueryText('location');$industry=portalQueryText('industry');$kind=portalQueryText('kind');
 $sql=JOBS.'WHERE j.closed=0 AND j.deadline>=?';
 $args=[date('Y-m-d')];
 if($q!==''){

@@ -1,6 +1,6 @@
 <?php
 require __DIR__.'/common.php';
-$id=(int)getText('id');
+$id=(int)portalQueryText('id');
 $company=one("SELECT name FROM jp_accounts WHERE id=? AND role='employer'",[$id]);
 if(!$company)stop(404,'Company not found.');
 page($company['name']);
