@@ -1,1 +1,5 @@
 /tcpdf/
+.env*
+*.sqlite*
+*.db
+__pycache__/

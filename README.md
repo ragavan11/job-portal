@@ -1,42 +1,47 @@
-# Job Portal Project
+# Workfield · PHP job portal
 
-Welcome to the Job Portal Project repository! This project is a web-based job portal application developed using HTML, CSS, PHP, and MySQL database. It serves as a platform to bridge the gap between job seekers and employers, offering features for efficient job search, application submission, and recruitment.
+A responsive PHP 8.2+ and SQL application for finding jobs and managing recruitment. Job seekers can search by title, location, industry or job type, save positions, apply with a message, review companies and track decisions. Employers can edit and close listings, review candidates and update application status. A separate administrator role can see all applications and manage listing availability.
 
-## Features
+## Quick start with SQLite
 
-- **User Authentication:** Secure user registration and login system.
-- **Job Listings:** Browse through a diverse array of job opportunities.
-- **Advanced Search:** Find jobs based on location, industry, or job type.
-- **Job Application:** Apply for the interested job and save the job.
-- **Employer Accounts:** Post and manage job listings as an employer.
-- **Responsive Design:** Currently developing.
-- **Report Generation:** Report generation system for admin panel and jobseekers.
+Install PHP with PDO and pdo_sqlite. In a terminal in the project folder, run the following commands.
 
-## Technologies Used
+~~~sh
+php setup.php demo
+php -S 127.0.0.1:8080 router.php
+~~~
 
-- **Front-end:** HTML, CSS for user interface and design.
-- **Back-end:** PHP for server-side scripting and logic.
-- **Database:** MySQL for efficient data storage.
+Open [Workfield](http://127.0.0.1:8080). The demo seeds three fictional employers with randomly generated, unavailable passwords. For an empty database run **php setup.php** instead. The default database lives in the current user's home folder under .job-portal/portal.sqlite, outside the web root.
 
-## Getting Started
+1. Register as an employer. In Dashboard, post a job with a future deadline.
+2. Use another browser profile to register as a job seeker. Search for the role, save it and send an application message.
+3. In the employer dashboard, change the application to Shortlisted. Refresh the seeker dashboard to see the result.
+4. Export the scoped application CSV or use the browser print dialog to save a PDF. The application text and email are visible to the posting employer and administrators.
 
-To get started with the Job Portal Project:
+## MySQL alternative
 
-1. Clone this repository: `git clone https://github.com/Md-SabbirHosen/Job-Portal-Project-PHP-MySql-CSS.git`
-2. Set up a local web server environment (e.g., XAMPP).
-3. Import the JobPortal.sql file.
-4. Setup the tcpdf library for pdf report generation. (For setup you can follow this video: https://youtu.be/Q1iGTtMspho?si=f7XJ_I8wEJxiiaJb)
-5. Access the application through your web browser.
+Create a dedicated empty MySQL 8 database with utf8mb4 and a user with permissions on that database. Install pdo_mysql. In PowerShell, set the connection variables in the same terminal used for setup and serving.
 
+~~~powershell
+$env:PORTAL_DSN = "mysql:host=127.0.0.1;dbname=jobportal;charset=utf8mb4"
+$env:PORTAL_USER = "portal_user"
+$env:PORTAL_PASSWORD = Read-Host "Database password" -MaskInput
+php setup.php
+php -S 127.0.0.1:8080 router.php
+~~~
 
+Use PowerShell 7 for masked input. On macOS and Linux set the same environment variables using your shell. Never commit database credentials or personal records. JobPortal.sql contains the MySQL schema. The installer translates identity columns for SQLite. The new jp_ tables are independent of any earlier schema. Existing data is neither migrated nor deleted.
 
-## License
+## Administrator
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+Administrators can only be created from the command line. Set PORTAL_ADMIN_PASSWORD temporarily to a unique 12–72 byte password. Run **php setup.php admin admin@example.test** with your own unused email, then unset that environment variable before starting the server. Public registration only creates job seeker and employer accounts.
 
-## Contact
+## Verification and scope
 
-For questions or support, contact me at mdsabbirhosen926@gmail.com.
+Run **python test_portal.py** using Python 3.10+ with PHP available on PATH. The default test starts an isolated SQLite database and HTTP server. It checks registration, session handling, ownership, search, job changes, saving, applications, status tracking, reviews and reports.
 
-Enjoy exploring the Job Portal Project!
+The built-in PHP server is for local demonstrations. The app uses parameterised queries, password hashing, CSRF tokens, output escaping and role checks. For internet hosting, use HTTPS with a production web server, keep non-public files out of the web root, and add operational controls for abuse prevention, account recovery, email verification, moderation and backups. Use fictional data for demonstrations.
 
+## Background and licence
+
+This version rebuilds the missing application logic and preserves the original PHP page names, with shared request handlers and local styling. The original MIT notice in LICENSE remains in effect. The old README referenced [Job Portal Project](https://github.com/Md-SabbirHosen/Job-Portal-Project-PHP-MySql-CSS).
