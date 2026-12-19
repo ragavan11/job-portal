@@ -1,0 +1,27 @@
+name: Verify portal
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: PHP syntax
+        run: |
+          php -v
+          for file in *.php; do php -l "$file"; done
+      - name: SQLite workflow
+        run: python3 test_portal.py
+      - name: MySQL workflow
+        run: |
+          sudo systemctl start mysql
+          export PORTAL_TEST_PASSWORD=$(openssl rand -hex 18)
+          sudo mysql -uroot -proot -e "CREATE DATABASE portal_test CHARACTER SET utf8mb4; CREATE USER 'portal_test'@'localhost' IDENTIFIED BY '$PORTAL_TEST_PASSWORD'; GRANT ALL ON portal_test.* TO 'portal_test'@'localhost';"
+          PORTAL_TEST_MYSQL=1 python3 test_portal.py
