@@ -1,0 +1,8 @@
+# Release checklist
+
+1. Back up the selected database and test restoration in isolation. Run **php setup.php** against the target to add missing tables. Keep the previous release until sign-in and export checks pass.
+2. Use PHP 8.2+ and PDO with SQLite or MySQL 8. Provide the DSN and credentials through the host environment. Use a dedicated database account. Keep local database files outside the public directory.
+3. Use an HTTPS server with PHP-FPM. Allow only the pages listed in router.php and style.css. Deny direct requests for includes, setup scripts, dotfiles, backups, SQL and test files. Forward the HTTPS flag to PHP and disable public error output.
+4. Configure a trusted mail relay for PHP mail, test delivery with an approved test mailbox, then set PORTAL_MAIL_MODE to mail in the server environment. Require per-IP and per-address request limits at the gateway. Verification is mandatory for non-admin accounts in this mode. Existing users confirm ownership on their next login. Admin accounts are provisioned and recovered separately by the operator.
+5. A code lasts 15 minutes. Requesting a replacement after the one-minute cooldown invalidates the first code. Password resets revoke older sessions. Run **python test_portal.py** to exercise both modes locally. The test-only file mailbox is restricted to the PHP development server. Never use test mode on a hosted site.
+6. Before accepting personal information, arrange moderation, retention, incident response and regular private backups. Restore both application code and database together for rollback. Do not disable verification to bypass delivery problems.

@@ -16,6 +16,7 @@ $action=input('action');
 $id=filter_var($_POST['id']??0,FILTER_VALIDATE_INT);
 if($id===false||$id<0)stop(422,'Check the record ID.');
 $today=date('Y-m-d');
+if(in_array($action,['requestCode','useCode'],true))handleRecovery($action);
 if($action==='logout'){
     $_SESSION=[];session_destroy();redirectTo('index.php');
 }
@@ -25,18 +26,23 @@ if(in_array($action,['register','login'],true)){
     $password=$_POST['password']??null;
     if(!is_string($password)||strlen($password)<10||strlen($password)>72||str_contains($password,"\0")
       ||!filter_var($email,FILTER_VALIDATE_EMAIL))stop(422,'Use a valid email and a 10–72 byte password.');
-    $account=one('SELECT id,hash FROM jp_accounts WHERE email=?',[$email]);
+    $account=one('SELECT id,hash,role,email FROM jp_accounts WHERE email=?',[$email]);
     if($action==='register'){
         if($account)stop(409,'Email already registered. Sign in instead.');
         $newRole=option('role',['seeker','employer']);
         queryDB('INSERT INTO jp_accounts(name,email,hash,role) VALUES(?,?,?,?)',
             [input('name'),$email,password_hash($password,PASSWORD_DEFAULT),$newRole]);
-        $account=['id'=>database()->lastInsertId()];
+        $account=['id'=>database()->lastInsertId(),'email'=>$email,'role'=>$newRole];
     }elseif(!$account||!password_verify($password,$account['hash'])){
         stop(401,'Email or password is incorrect.');
     }
+    $state=one('SELECT version,verified FROM jp_account_state WHERE account_id=?',[$account['id']]);
+    if(mailMode()!=='' && ($account['role']??'')!=='admin' && !($state['verified']??false)){
+        sendCode($account,'verify');
+        redirectTo('login.php','Check your email and enter the verification code to continue.');
+    }
     session_regenerate_id(true);
-    $_SESSION=['uid'=>(int)$account['id'],'token'=>bin2hex(random_bytes(32))];
+    $_SESSION=['version'=>(int)($state['version']??0),'uid'=>(int)$account['id'],'token'=>bin2hex(random_bytes(32))];
     redirectTo('dashboard.php','You are signed in.');
 }
 if($action==='publish'){

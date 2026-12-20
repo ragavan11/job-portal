@@ -102,7 +102,7 @@ def exercise(url):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        env=dict(os.environ, PORTAL_DSN="sqlite:"+str(Path(tmp)/'test.sqlite'))
+        env=dict(os.environ, PORTAL_MAIL_MODE='', PORTAL_DSN="sqlite:"+str(Path(tmp)/'test.sqlite'))
         if os.getenv('PORTAL_TEST_MYSQL') == '1':
             # Use only a newly-created empty test schema provided by the runner.
             env.update(PORTAL_DSN='mysql:host=127.0.0.1;dbname=portal_test;charset=utf8mb4',
@@ -121,6 +121,41 @@ def main():
                     except OSError:
                         time.sleep(.1)
                 exercise("http://"+addr+"/")
+                # A separate server mode tests mail without contacting any mail service.
+            finally:
+                server.terminate()
+                server.wait(timeout=5)
+        outbox=Path(tmp)/'mail'
+        outbox.mkdir(mode=0o700)
+        env.update(PORTAL_MAIL_MODE='test',PORTAL_TEST_OUTBOX=str(outbox))
+        with subprocess.Popen(['php','-S',addr,'router.php'],cwd=ROOT,env=env) as server:
+            try:
+                for attempt in range(50):
+                    try:
+                        with socket.create_connection(('127.0.0.1',int(addr.split(':')[1])),timeout=.2):
+                            break
+                    except OSError:
+                        time.sleep(.1)
+                person=Browser("http://"+addr+"/")
+                person.request("login.php")
+                email="demo-recovery@example.test"
+                person.post("register",name="Demo",role="seeker",email=email,password=PASSWORD)
+                person.request('dashboard.php',expected=403)
+                def code(kind):
+                    return next(outbox.glob(kind+'-*.txt')).read_text().splitlines()[2]
+                person.post('useCode',purpose='verify',email=email,code=code('verify'))
+                person.post('login',email=email,password=PASSWORD)
+                other=Browser("http://"+addr+"/")
+                other.request("login.php")
+                other.post('requestCode',email=email,purpose='reset')
+                newpass=secrets.token_hex(12)
+                payload=dict(email=email,purpose='reset',new_password=newpass,code=code('reset'))
+                other.post('useCode',**payload)
+                other.post('useCode',expected=422,**payload)
+                person.request('dashboard.php',expected=403)
+                other.post('login',email=email,password=PASSWORD,expected=401)
+                assert 'Dashboard' in other.post('login',email=email,password=newpass)
+                print('PASS email verification, one-time reset and old session invalidation')
             finally:
                 server.terminate()
 

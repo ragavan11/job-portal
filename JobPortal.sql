@@ -45,3 +45,18 @@ CREATE TABLE IF NOT EXISTS jp_reviews (
   FOREIGN KEY (company) REFERENCES jp_accounts(id),
   FOREIGN KEY (seeker) REFERENCES jp_accounts(id)
 );
+
+CREATE TABLE IF NOT EXISTS jp_account_state (
+  account_id INTEGER PRIMARY KEY,
+  verified INTEGER NOT NULL DEFAULT 0,
+  version INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (account_id) REFERENCES jp_accounts(id)
+);
+CREATE TABLE IF NOT EXISTS jp_mail_codes (
+  account_id INTEGER NOT NULL,
+  purpose VARCHAR(12) NOT NULL,
+  digest VARCHAR(64) NOT NULL,
+  expires INTEGER NOT NULL,
+  PRIMARY KEY (account_id,purpose),
+  FOREIGN KEY (account_id) REFERENCES jp_accounts(id)
+);

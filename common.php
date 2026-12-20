@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/db.php';
+require_once __DIR__.'/recovery.php';
 ini_set('session.use_strict_mode','1');
 session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off']);
 session_start();
@@ -22,6 +23,13 @@ set_exception_handler(function(Throwable $e){
     stop(500,'Request failed. Check the database connection and run php setup.php.');
 });
 $me=isset($_SESSION['uid'])?one('SELECT id,name,email,role FROM jp_accounts WHERE id=?',[$_SESSION['uid']]):null;
+if($me){
+    $state=one('SELECT version,verified FROM jp_account_state WHERE account_id=?',[$me['id']]);
+    if((int)($state['version']??0)!==(int)($_SESSION['version']??0)
+        || (mailMode()!=='' && $me['role']!=='admin' && !($state['verified']??false))){
+        unset($_SESSION['uid']);$me=null;
+    }
+}
 $uid=(int)($me['id']??0);
 $role=$me['role']??'guest';
 function requireRole(string ...$allowed): void {
