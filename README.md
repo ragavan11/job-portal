@@ -2,6 +2,8 @@
 
 A responsive PHP 8.2+ and SQL application for finding jobs and managing recruitment. Job seekers can search by title, location, industry or job type, save positions, apply with a message, review companies and track decisions. Employers can edit and close listings, review candidates and update application status. A separate administrator role can see all applications and manage listing availability.
 
+[Desktop preview](preview-desktop.png) · [Mobile preview](preview-mobile.png)
+
 ## Quick start with SQLite
 
 Install PHP with PDO and pdo_sqlite. In a terminal in the project folder, run the following commands.
@@ -51,6 +53,10 @@ The built-in PHP server is for local demonstrations. The app uses parameterised 
 This version rebuilds the missing application logic and preserves the original PHP page names, with shared request handlers and local styling. The original MIT notice in LICENSE remains in effect. The old README referenced [Job Portal Project](https://github.com/Md-SabbirHosen/Job-Portal-Project-PHP-MySql-CSS).
 
 ## Desktop and mobile previews
+
+![Workfield job search, filters and sample vacancies](preview-desktop.png)
+
+[Open the mobile view](preview-mobile.png)
 
 The Project checks workflow captures desktop and mobile screenshots using demo inputs. Open a successful run in GitHub Actions and download the **screenshots** artifact, retained for 14 days. To reproduce locally, start the app using the command in the workflow, install Playwright for Python and run **python capture.py** with Google Chrome available.
 
